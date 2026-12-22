@@ -18,7 +18,6 @@ public class Bullet : MonoBehaviour
         lifeTime -= Time.deltaTime;
         if (lifeTime <= 0)
         {
-            Instantiate(explosionObj, transform.position, transform.rotation);
             Destroy(gameObject);
         }
     }

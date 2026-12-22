@@ -67,13 +67,13 @@ public class HostileDog : MonoBehaviour
             
         }
 
-        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) < activationDistance || health < startingHealth && retargetTimer <= 0)
+        if ((Vector2.Distance(transform.position, playerObj.transform.position) < activationDistance || health < startingHealth) && retargetTimer <= 0)
         {
             desiredPos = playerObj.transform.position;
             hostile = true;
         }
 
-        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) > activationDistance && health == startingHealth)
+        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) > activationDistance)
         {
             hostile = false;
         }
