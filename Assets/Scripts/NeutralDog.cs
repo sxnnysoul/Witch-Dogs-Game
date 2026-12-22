@@ -7,29 +7,28 @@ public class NeutralDog : MonoBehaviour
 {
 
     private Rigidbody2D rb;
+    private SpriteRenderer spriteRenderer;
+    [SerializeField] private GameObject explosionObj;
+    private GameObject playerObj;
+    
     private bool decided = false;
+    private bool hostile = false;
+    private bool canMove = true;
+    
     private Vector2 desiredPos;
+    
     [SerializeField] private float speed = 2f;
     [SerializeField] private int health = 3;
+    [SerializeField] private float colorTime = 0.2f;
     private int startingHealth;
-    private bool hostile = false;
-    private GameObject playerObj;
     public int damage = 1;
-    private float colorTimer;
-    [SerializeField] private float colorTimerSeconds = 0.2f;
-
+    
     [SerializeField] private float knockbackPower;
     [SerializeField] private float knockbackDuration;
     
-    private bool canMove = true;
-
-    private SpriteRenderer spriteRenderer;
-    
-    [SerializeField] private GameObject explosionObj;
-
+    private float colorTimer;
     private float retargetTimer;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -42,18 +41,20 @@ public class NeutralDog : MonoBehaviour
 
     private void Update()
     {
+        //updates timer
         retargetTimer -= Time.deltaTime;
         
+        // positioning logic
         if (decided == false)
         {
             desiredPos = (Vector2)transform.position + new Vector2(Random.Range(-5f, 5f), Random.Range(-5f, 5f));
             decided = true;
         }
-
         if (Vector2.Distance(transform.position, desiredPos) < 0.1f)
         {
             decided = false;
-            if (hostile) { retargetTimer = 1f; }
+            // when at the player position choose another desired position, go there for a sec and go back to attack the player again
+            if (hostile) { retargetTimer = 1f; } 
             
         }
 
@@ -61,11 +62,12 @@ public class NeutralDog : MonoBehaviour
 
         if (health <= 0)
         {
-            Instantiate(explosionObj, transform.position, transform.rotation);
+            Instantiate(explosionObj, transform.position, transform.rotation); // explosion particles
             Destroy(gameObject);
             
         }
-
+    
+        // if attacked become hostile
         if (health < startingHealth && retargetTimer <= 0)
         {
             desiredPos = playerObj.transform.position;
@@ -73,6 +75,7 @@ public class NeutralDog : MonoBehaviour
             
         }
 
+        // knockback color 2
         if (colorTimer > 0)
         {
             colorTimer -= Time.deltaTime;
@@ -96,8 +99,8 @@ public class NeutralDog : MonoBehaviour
         {
             Knockback(other.transform, knockbackPower, knockbackDuration);
             health -= damage;
-            colorTimer = colorTimerSeconds;
-            spriteRenderer.color = Color.red;
+            colorTimer = colorTime; // start the timer
+            spriteRenderer.color = Color.red; //knockback color 1
         }
 
         if (other.CompareTag("Player"))
@@ -115,6 +118,7 @@ public class NeutralDog : MonoBehaviour
         StartCoroutine(KnockbackRoutine(origin, power, duration));
     }
 
+    // knockbacks and doesnt let the dog move for a bit
     IEnumerator KnockbackRoutine(Transform origin, float power, float duration)
     {
         canMove = false;

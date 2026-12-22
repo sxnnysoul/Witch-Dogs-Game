@@ -5,28 +5,34 @@ using UnityEngine.UIElements;
 
 public class HostileDog : MonoBehaviour
 {
-
-    private Rigidbody2D rb;
-    private bool decided = false;
+    
     private Vector2 desiredPos;
+    
     [SerializeField] private float speed = 2f;
     [SerializeField] private int health = 5;
     private int startingHealth;
-    private bool hostile = false;
-    private GameObject playerObj;
+    
+    
+    
     public int damage = 3;
+    
     private float colorTimer;
-    [SerializeField] private float colorTimerSeconds = 0.2f;
+    [SerializeField] private float colorTime = 0.2f;
+    private float retargetTimer;
+    
     [SerializeField] private float knockbackPower;
     [SerializeField] private float knockbackDuration;
     
     private bool canMove = true;
+    private bool hostile = false;
+    private bool decided = false;
 
     private SpriteRenderer spriteRenderer;
-    
     [SerializeField] private GameObject explosionObj;
+    private GameObject playerObj;
+    private Rigidbody2D rb;
 
-    private float retargetTimer;
+    
     
     public float activationDistance = 8;
 
@@ -43,17 +49,19 @@ public class HostileDog : MonoBehaviour
 
     private void Update()
     {
+        //update timer
         retargetTimer -= Time.deltaTime;
         
+        // moving logic
         if (decided == false)
         {
             desiredPos = (Vector2)transform.position + new Vector2(Random.Range(-5f, 5f), Random.Range(-5f, 5f));
             decided = true;
         }
-
         if (Vector2.Distance(transform.position, desiredPos) < 0.1f)
         {
             decided = false;
+            // when at the player position choose another desired position, go there for a sec and go back to attack the player again
             if (hostile) { retargetTimer = 1f; }
             
         }
@@ -62,22 +70,24 @@ public class HostileDog : MonoBehaviour
 
         if (health <= 0)
         {
-            Instantiate(explosionObj, transform.position, transform.rotation);
+            Instantiate(explosionObj, transform.position, transform.rotation); // explosion particles
             Destroy(gameObject);
             
         }
 
+        // hostile if close
         if ((Vector2.Distance(transform.position, playerObj.transform.position) < activationDistance || health < startingHealth) && retargetTimer <= 0)
         {
             desiredPos = playerObj.transform.position;
             hostile = true;
         }
-
+        // not hostile if too far
         if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) > activationDistance)
         {
             hostile = false;
         }
-
+        
+        //knockback color 2
         if (colorTimer > 0)
         {
             colorTimer -= Time.deltaTime;
@@ -101,8 +111,8 @@ public class HostileDog : MonoBehaviour
         {
             Knockback(other.transform, knockbackPower, knockbackDuration);
             health -= damage;
-            colorTimer = colorTimerSeconds;
-            spriteRenderer.color = Color.red;
+            colorTimer = colorTime; // start the timer
+            spriteRenderer.color = Color.red; //knockback color 1
         }
 
         if (other.CompareTag("Player"))
@@ -120,6 +130,7 @@ public class HostileDog : MonoBehaviour
         StartCoroutine(KnockbackRoutine(origin, power, duration));
     }
 
+    // knockbacks and doesnt let the dog move for a bit
     IEnumerator KnockbackRoutine(Transform origin, float power, float duration)
     {
         canMove = false;
