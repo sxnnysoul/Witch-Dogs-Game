@@ -172,8 +172,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HostileDog
   speed: 2
   health: 5
-  damage: 2
-  colorTimerSeconds: 0.2
+  damage: 3
+  colorTime: 0.2
   knockbackPower: 15
   knockbackDuration: 0.2
   explosionObj: {fileID: 788106384422087304, guid: 7240d9808371420438bf2daf6cf19d64, type: 3}
