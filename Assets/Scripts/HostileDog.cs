@@ -17,7 +17,6 @@ public class HostileDog : MonoBehaviour
     public int damage = 3;
     private float colorTimer;
     [SerializeField] private float colorTimerSeconds = 0.2f;
-
     [SerializeField] private float knockbackPower;
     [SerializeField] private float knockbackDuration;
     
@@ -68,13 +67,13 @@ public class HostileDog : MonoBehaviour
             
         }
 
-        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) < activationDistance && retargetTimer <= 0)
+        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) < activationDistance || health < startingHealth && retargetTimer <= 0)
         {
             desiredPos = playerObj.transform.position;
             hostile = true;
         }
 
-        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) > activationDistance)
+        if (Vector2.Distance((Vector2)transform.position, (Vector2)playerObj.transform.position) > activationDistance && health == startingHealth)
         {
             hostile = false;
         }
